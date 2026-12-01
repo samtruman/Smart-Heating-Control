@@ -5875,7 +5875,10 @@ class SmartHeatingControlCard extends HTMLElement {
             profile_days: JSON.parse(JSON.stringify(savedRotation?.weeks?.["2"]?.profile_days || this._draftDays)),
           },
         };
-        this._draftWeek = 1;
+        const selectedWeek = Number(this._scheduleWeek[room]);
+        this._draftWeek = selectedWeek === 2 ? 2 : 1;
+        this._draft = JSON.parse(JSON.stringify(this._draftWeeks[this._draftWeek].profiles));
+        this._draftDays = JSON.parse(JSON.stringify(this._draftWeeks[this._draftWeek].profile_days || {}));
         this._pendingProfile = null;
         break;
       }
