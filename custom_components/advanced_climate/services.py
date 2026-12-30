@@ -87,7 +87,10 @@ SET_SCHEDULE_SCHEMA = vol.Schema(
         vol.Optional(ATTR_SCHEDULE): cv.string,
         vol.Optional(ATTR_PROFILES): dict,
         vol.Optional(ATTR_PROFILE_DAYS): dict,
-        vol.Optional(CONF_SCHEDULE_ROTATION): dict,
+        # Older card versions sent null when rotation was disabled. Accept it
+        # here as well as a mapping so a stale cached card cannot reject a
+        # normal schedule edit before the handler normalizes it to None.
+        vol.Optional(CONF_SCHEDULE_ROTATION): vol.Any(dict, None),
     }
 )
 

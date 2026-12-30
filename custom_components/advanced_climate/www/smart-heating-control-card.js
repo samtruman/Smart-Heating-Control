@@ -5979,6 +5979,8 @@ class SmartHeatingControlCard extends HTMLElement {
         break;
       }
       case "save": {
+        const stateObj = this._rooms().find((s) => s.attributes.room_id === room);
+        const savedRotation = stateObj?.attributes?.schedule_rotation;
         if (this._draftWeeks) {
           this._draftWeeks[this._draftWeek] = { profiles: this._draft, profile_days: this._draftDays };
         }
@@ -5992,21 +5994,24 @@ class SmartHeatingControlCard extends HTMLElement {
               anchor: this._draftRotationAnchor || localIsoDate(monday),
               weeks: this._draftWeeks,
             }
-          : null;
+          : savedRotation?.enabled
+            ? { enabled: false }
+            : undefined;
+        const scheduleData = {
+          room,
+          profiles: this._draft,
+          profile_days: Object.fromEntries(
+            Object.keys(this._draft).map((name) => [
+              name,
+              (this._draftDays || {})[name] || { days: guessDays(name), enabled: false },
+            ])
+          ),
+        };
+        if (rotation !== undefined) scheduleData.schedule_rotation = rotation;
         const ok = await this._call(
           "advanced_climate",
           "set_schedule",
-          {
-            room,
-            profiles: this._draft,
-            profile_days: Object.fromEntries(
-              Object.keys(this._draft).map((name) => [
-                name,
-                (this._draftDays || {})[name] || { days: guessDays(name), enabled: false },
-              ])
-            ),
-            schedule_rotation: rotation,
-          },
+          scheduleData,
           `sched-${room}`
         );
         if (ok) {
